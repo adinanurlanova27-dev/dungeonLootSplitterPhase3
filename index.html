@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dungeon Loot Splitter Phase 3 - Persistent party loot tracker and splitter with localStorage, JSON validation, and lifecycle management.">
+    <meta name="author" content="Adina Nurlanova">
+    <title>Dungeon Loot Splitter</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Dungeon Loot Splitter</h1>
+        <p>Record, validate, and split party treasure evenly.</p>
+    </header>
+
+    <main>
+        <!-- Row 2, Left: Party Setup -->
+        <section class="panel" aria-labelledby="party-setup-heading">
+            <h2 id="party-setup-heading">Party Setup</h2>
+            <div class="form-group">
+                <label for="party-size">Number of Party Members:</label>
+                <input type="number" id="party-size" name="party-size" min="1" step="1" value="1" placeholder="e.g., 4">
+            </div>
+            <p id="party-message" class="status-message" role="alert" aria-live="polite"></p>
+        </section>
+
+        <!-- Row 2, Right: Add Loot -->
+        <section class="panel" aria-labelledby="add-loot-heading">
+            <h2 id="add-loot-heading">Add Loot</h2>
+            <p id="validation-message" class="status-message" role="alert" aria-live="polite"></p>
+
+            <form id="loot-form" novalidate>
+                <div class="form-group">
+                    <label for="loot-name">Loot Name:</label>
+                    <input type="text" id="loot-name" name="loot-name" placeholder="e.g., Flaming Sword" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="loot-value">Loot Value:</label>
+                    <input type="number" id="loot-value" name="loot-value" placeholder="e.g., 75.50" min="0" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="loot-quantity">Quantity:</label>
+                    <input type="number" id="loot-quantity" name="loot-quantity" placeholder="e.g., 1" min="1" step="1" value="1" required>
+                </div>
+
+                <button type="button" id="add-loot-btn">Add Loot</button>
+            </form>
+        </section>
+
+        <!-- Row 3, Left: Loot List -->
+        <section class="panel" aria-labelledby="loot-list-heading">
+            <h2 id="loot-list-heading">Loot List</h2>
+
+            <div id="noLootMessage">No loot added</div>
+
+            <div id="lootTableContainer" class="loot-table hidden">
+                <div class="loot-header">Name</div>
+                <div class="loot-header">Value</div>
+                <div class="loot-header">Quantity</div>
+                <div class="loot-header">Remove</div>
+
+                <div id="lootRows"></div>
+            </div>
+
+            <div id="loot-total-container" class="total-row hidden">
+                <strong>Total Loot: </strong>$<span id="totalLoot">0.00</span>
+            </div>
+        </section>
+
+        <!-- Row 3, Right: Split Loot -->
+        <section class="panel" aria-labelledby="split-loot-heading">
+            <h2 id="split-loot-heading">Split Loot</h2>
+            <div class="split-actions">
+                <button type="button" id="split-loot-btn">Split Loot</button>
+                <button type="button" id="reset-all-btn">Reset All</button>
+            </div>
+            <p id="split-message" class="status-message" role="alert" aria-live="polite"></p>
+
+            <div id="split-total-container" class="split-results hidden">
+                <p><strong>Total Loot: </strong>$<span id="split-total-value">0.00</span></p>
+            </div>
+
+            <div id="per-member-container" class="split-results hidden">
+                <p><strong>Loot Per Party Member: </strong>$<span id="per-member-value">0.00</span></p>
+            </div>
+        </section>
+
+        <!-- Row 4, Full Width: Logic Explanation -->
+        <section class="panel reflection" aria-labelledby="logic-heading">
+            <h2 id="logic-heading">Logic Explanation</h2>
+            <p>
+                <strong>Application State vs. localStorage:</strong> In-memory <code>lootInventory</code> and <code>partySize</code> hold active session state while the page runs, whereas <code>localStorage</code> persists a single JSON string under <code>lootSplitterState</code> across reloads until cleared.
+            </p>
+            <p>
+                <strong>Saving, Restoring, and Resetting:</strong> Valid state mutations call <code>saveState()</code> before <code>updateUI()</code> to write <code>{ lootArray, partySize }</code> via <code>JSON.stringify()</code>. On startup, <code>restoreState()</code> parses with <code>try...catch</code>, validates every field and loot item, syncs the party-size input, and runs before <code>updateUI()</code>. Clicking <code>Reset All</code> resets memory and <code>partySize = 1</code>, removes the storage key with <code>localStorage.removeItem()</code>, and calls <code>updateUI()</code>.
+            </p>
+            <p>
+                <strong>Loops, Conditionals, and Centralized Rendering:</strong> Indexed <code>for</code> loops sum <code>value * quantity</code> and build loot rows, <code>if</code> checks enforce validation and visibility rules, and <code>updateUI()</code> remains the single place that computes totals and renders the interface without touching <code>localStorage</code>.
+            </p>
+        </section>
+    </main>
+</body>
+</html>
