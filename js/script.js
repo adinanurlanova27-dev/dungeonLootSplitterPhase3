@@ -5,7 +5,7 @@ const STORAGE_KEY = "lootSplitterState";
 let lootInventory = [];
 let partySize = 1;
 
-// Cache existing DOM elements by ID (safe because script is loaded with defer)
+// Cache existing DOM elements by ID 
 const partySizeInput = document.getElementById("party-size");
 const partyMessage = document.getElementById("party-message");
 const nameInput = document.getElementById("loot-name");
@@ -26,12 +26,12 @@ const splitTotalDisplay = document.getElementById("split-total-value");
 const perMemberContainer = document.getElementById("per-member-container");
 const perMemberDisplay = document.getElementById("per-member-value");
 
-// Checks whether a value is a whole number of at least 1
+// Checks whether the value is an integer equal to at least 1
 function isValidPartySize(value) {
     return typeof value === "number" && Number.isFinite(value) && Number.isInteger(value) && value >= 1;
 }
 
-// Validates a single restored loot item before allowing it into application state
+// Validates a single restored loot item before transferring it into application state
 function isValidLootItem(item) {
     if (item === null || typeof item !== "object" || Array.isArray(item)) {
         return false;
@@ -48,7 +48,7 @@ function isValidLootItem(item) {
     return hasValidName && hasValidValue && hasValidQuantity;
 }
 
-// Serializes current state into a single JSON object and saves it to localStorage
+// Serializes current state into a single JSON object and stores it to localStorage
 function saveState() {
     const stateToSave = {
         lootArray: lootInventory,
@@ -58,7 +58,7 @@ function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
 }
 
-// Retrieves, parses, and validates saved state on page load without rendering
+// Extracts, analyzes, and verifies the saved state when loading a page without rendering
 function restoreState() {
     const rawSaved = localStorage.getItem(STORAGE_KEY);
 
@@ -112,7 +112,7 @@ function restoreState() {
     lootInventory = validLoot;
 }
 
-// Clears in-memory state, restores default party size of 1, and removes localStorage entry
+// Clears the state in memory, restores the default batch size to 1, and deletes the localStorage entry.
 function resetAll() {
     lootInventory = [];
     partySize = 1;
